@@ -1,0 +1,34 @@
+name: Deploy Science 8 Media to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download media package from Google Drive
+        run: |
+          curl -L --fail -o media.zip "https://drive.usercontent.google.com/download?id=1-eSXaJqbJQLREqkTmQIS_bCgRQVe0w9N&export=download&confirm=t"
+          mkdir -p site
+          unzip -q media.zip -d site
+          ls site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
